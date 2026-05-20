@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-color: #00d2ff; --glass-bg: rgba(255, 255, 255, 0.1); --glass-border: rgba(255, 255, 255, 0.2); --text-color: #ffffff; }
+        body { font-family: 'Poppins', sans-serif; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: url('https://png.pngtree.com/thumb_back/fh260/background/20221226/pngtree-technology-background-blue-background-technology-line-website-poster-background-image_1498278.jpg'); background-size: cover; background-position: center; color: var(--text-color); text-align: center; }
+        .welcome-card { background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); padding: 50px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        h1 { font-size: 48px; margin-bottom: 10px; background: linear-gradient(to right, #fff, var(--primary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { font-size: 18px; color: rgba(255,255,255,0.8); margin-bottom: 30px; }
+        .btn { padding: 12px 30px; background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); border-radius: 50px; text-decoration: none; font-weight: 600; transition: 0.3s; }
+        .btn:hover { background: var(--primary-color); color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="welcome-card">
+        <h1>Ahlan Wa Sahlan</h1>
+        <p>Login Successful. Welcome to the system.</p>
+        <a href="index.html" class="btn">Logout</a>
+    </div>
+</body>
+</html>

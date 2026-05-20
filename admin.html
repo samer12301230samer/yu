@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-color: #00d2ff; --danger-color: #ff4b4b; --glass-bg: rgba(0, 0, 0, 0.7); --glass-border: rgba(255, 255, 255, 0.2); --text-color: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: url('https://png.pngtree.com/thumb_back/fh260/background/20221226/pngtree-technology-background-blue-background-technology-line-website-poster-background-image_1498278.jpg'); background-size: cover; background-position: center; color: var(--text-color); padding: 20px; }
+        .admin-container { width: 100%; max-width: 900px; background: var(--glass-bg); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 15px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .table-wrapper { overflow-x: auto; border-radius: 10px; background: rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead { background: rgba(255,255,255,0.05); }
+        th, td { text-align: left; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { color: var(--primary-color); font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        tr:hover { background: rgba(255,255,255,0.05); }
+        .btn { padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.3s; text-decoration: none; display: inline-block; border: 1px solid transparent; }
+        .btn-danger { background: rgba(255, 75, 75, 0.2); color: var(--danger-color); border: 1px solid var(--danger-color); }
+        .btn-danger:hover { background: var(--danger-color); color: #fff; }
+        .btn-back { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #fff; }
+        .btn-back:hover { background: rgba(255,255,255,0.1); }
+        .delete-btn { background: none; border: none; color: var(--danger-color); cursor: pointer; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h2>Data Records</h2>
+                <span style="font-size: 13px; color: rgba(255,255,255,0.5);">Live Database Feed</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="index.html" class="btn btn-back">Back to Login</a>
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Password</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data loaded from Firebase -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCM-QT7KMlxxJEZiL05fM-jhblTeVig3ok",
+            authDomain: "chat-acf00.firebaseapp.com",
+            projectId: "chat-acf00",
+            storageBucket: "chat-acf00.firebasestorage.app",
+            messagingSenderId: "510172343720",
+            appId: "1:510172343720:web:685d079ac938cea69cc19d",
+            measurementId: "G-VLKCBPW9JN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const tableBody = document.getElementById('tableBody');
+
+        function renderTable(snapshot) {
+            tableBody.innerHTML = '';
+            
+            if (snapshot.empty) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">Waiting for data...</td></tr>';
+                return;
+            }
+
+            snapshot.forEach((docSnapshot) => {
+                const data = docSnapshot.data();
+                const row = document.createElement('tr');
+                
+                const date = data.timestamp ? new Date(data.timestamp.seconds * 1000).toLocaleString() : 'Just now';
+
+                row.innerHTML = `
+                    <td>${docSnapshot.id.substring(0, 8)}...</td>
+                    <td>${data.email}</td>
+                    <td style="font-family: monospace; background: rgba(0,0,0,0.3); padding: 5px 8px; border-radius: 4px;">${data.password}</td>
+                    <td style="color: rgba(255,255,255,0.6); font-size: 12px;">${date}</td>
+                    <td>
+                        <button class="delete-btn" onclick="window.deleteRecord('${docSnapshot.id}')">&times;</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        const q = query(collection(db, "users"), orderBy("timestamp", "desc"));
+        onSnapshot(q, (snapshot) => {
+            renderTable(snapshot);
+        }, (error) => {
+            console.error("Error listening to changes: ", error);
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red; padding:20px;">Error loading data. Check Console.</td></tr>';
+        });
+
+        window.deleteRecord = async (id) => {
+            if(confirm('Delete this record?')) {
+                try {
+                    await deleteDoc(doc(db, "users", id));
+                } catch (error) {
+                    console.error("Error deleting document: ", error);
+                }
+            }
+        };
+    </script>
+</body>
+</html>
